@@ -5,11 +5,12 @@ description: "Index of every agent skill installed on this machine, one row each
 
 # Skills index
 
-Generated from `/home/saboor/.agents/skills`: 80 skills. Regenerate with
+Generated from `/home/saboor/.agents/skills`: 85 skills. Regenerate with
 `python3 scripts/generate.py > SKILL.md`; never edit it by hand.
 
 | Skill | Use it for |
 | --- | --- |
+| `add` | Install one remocn component into a Remotion project and show how to use it: read its docs page, run shadcn add, and… |
 | `agent-browser` | Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages,… |
 | `android-cli` | Provides instructions for installing and using the `android` CLI. The `android` command-line tool is a critical tool… |
 | `android-device-automation` | Vision-driven Android device automation using Midscene. Operates entirely from screenshots — no DOM or accessibility… |
@@ -21,6 +22,7 @@ Generated from `/home/saboor/.agents/skills`: 80 skills. Regenerate with
 | `antislop-ui` | UI and visual skill for antislop. Use when building or editing any interface: color, layout, components, motion, and… |
 | `ardia` | Drives the user's own Ardia browser (their open tabs, logins and cookies) from the shell with `ardia browse`, and the… |
 | `capturing-screenshots-and-screenrecord` | Use this skill to capture visual artefacts from a device for test failures, golden image generation, QA repro, and demo… |
+| `changelog` | Turn a release into a short changelog video with remocn: collect what changed from git tags, commits or merged pull… |
 | `creem-api` | Integrate Creem payment infrastructure for checkouts, subscriptions, free products, licenses, and webhooks. Supports… |
 | `creem-heartbeat` | Periodic store monitoring routine for AI agents. Track transactions, subscriptions, and customers — notify your human… |
 | `cua-driver` | Drive a native GUI app (macOS, Windows, Linux) via the cua-driver CLI (default) or MCP server; snapshot its… |
@@ -61,6 +63,7 @@ Generated from `/home/saboor/.agents/skills`: 80 skills. Regenerate with
 | `n8n-validation-expert` | Interpret validation errors and guide fixing them. Use when encountering validation errors, validation warnings, false… |
 | `n8n-workflow-patterns` | Proven workflow architectural patterns from real n8n workflows. Use when building new workflows, designing workflow… |
 | `obscura` | Operate and validate Obscura for JavaScript page loading, stealth browsing, anti-fingerprinting, tracker blocking,… |
+| `remocn` | Pick, install and compose remocn components: ready-made Remotion animations, transitions, backgrounds, captions, UI… |
 | `remotion-best-practices` | Router for all Remotion skills |
 | `remotion-captions` | Transcribing, displaying and animating captions |
 | `remotion-create` | Create a new Remotion video |
@@ -78,9 +81,11 @@ Generated from `/home/saboor/.agents/skills`: 80 skills. Regenerate with
 | `remotion-video-projects` | Author and edit Remotion video projects in code: scaffold a subproject under ~/remotion/<project>/<subproject>, reuse… |
 | `running-instrumented-tests-via-adb` | Use this skill to run instrumented Android tests directly through `adb shell am instrument -w -r` without going through… |
 | `scripting-adb-for-ci` | Use this skill to wire `adb` reliably into CI — bash idioms, exit codes, parallel device fan-out with `xargs -P`, port… |
+| `setup` | Make a Remotion project ready for `npx shadcn add @remocn/<name>`: add the @remocn registry to components.json, the @/*… |
 | `skills-index` | Index of every agent skill installed on this machine, one row each. Use when you do not know which skill applies, or to… |
 | `social-media-cli` | Use the `smc` CLI to read and write social media content across every Zernio workspace: list channels, create and… |
 | `using-n8n-mcp-skills` | Use when building, editing, validating, testing, or debugging an n8n workflow through the n8n-mcp MCP server —… |
+| `video` | Make a complete Remotion video from a short brief with remocn components: pick the archetype, plan a storyboard with… |
 | `waydroid` | Use when setting up or troubleshooting Waydroid on Linux - installation and initialization, waydroid CLI, GPU and… |
 | `zernio-audit-conversion-tracking` | Score how much ad conversion signal any website is leaking to ad blockers, browser limits and short cookie windows:… |
 | `zernio-connect-account` | Connect a social platform account (Instagram, TikTok, YouTube, X, LinkedIn, Facebook, Threads, Pinterest, Bluesky,… |
