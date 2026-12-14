@@ -1,0 +1,15 @@
+{
+  "node": "@saboorhsn/n8n-nodes-content.content",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Marketing & Content", "Utility"],
+  "alias": ["social media", "zernio", "draft", "schedule post"],
+  "resources": {
+    "primaryDocumentation": [
+      { "url": "https://github.com/HsnSaboor/social-media-cli#readme" }
+    ],
+    "credentialDocumentation": [
+      { "url": "https://github.com/HsnSaboor/social-media-cli#readme" }
+    ]
+  }
+}

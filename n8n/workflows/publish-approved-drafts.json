@@ -1,0 +1,100 @@
+{
+  "name": "Content: Publish Approved Drafts",
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c0a80101-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "getMany",
+        "returnAll": true,
+        "status": "approved"
+      },
+      "id": "c0a80101-0001-4000-8000-000000000002",
+      "name": "List Approved Drafts",
+      "type": "@saboorhsn/n8n-nodes-content.content",
+      "typeVersion": 1,
+      "position": [220, 0],
+      "credentials": {
+        "contentApi": { "id": "__CONTENT_CREDENTIAL_ID__", "name": "Content API" }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "c0a80101-0001-4000-8000-000000000003",
+      "name": "Drafts",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Why Code: turning platform:accountId strings into the Zernio platforms array is parsing no native node expresses.\nconst draft = $json;\nconst platforms = (draft.platforms ?? []).map((target) => {\n  const at = target.indexOf(':');\n  return {\n    platform: target.slice(0, at),\n    accountId: target.slice(at + 1),\n    customContent: draft.body,\n  };\n});\nconst postBody = { platforms };\nif (draft.title) postBody.title = draft.title;\nif (draft.scheduled_for) postBody.scheduledFor = draft.scheduled_for;\nreturn { json: { draftId: draft.id, postBody } };"
+      },
+      "id": "c0a80101-0001-4000-8000-000000000004",
+      "name": "Build Post Body",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "jsonBody": "={{ JSON.stringify($json.postBody) }}",
+        "idempotencyKey": "={{ $json.draftId }}"
+      },
+      "id": "c0a80101-0001-4000-8000-000000000005",
+      "name": "Create Zernio Post",
+      "type": "@saboorhsn/n8n-nodes-content.content",
+      "typeVersion": 1,
+      "position": [880, 0],
+      "credentials": {
+        "contentApi": { "id": "__CONTENT_CREDENTIAL_ID__", "name": "Content API" }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "update",
+        "draftId": "={{ $('Build Post Body').item.json.draftId }}",
+        "status": "published"
+      },
+      "id": "c0a80101-0001-4000-8000-000000000006",
+      "name": "Mark Draft Published",
+      "type": "@saboorhsn/n8n-nodes-content.content",
+      "typeVersion": 1,
+      "position": [1100, 0],
+      "credentials": {
+        "contentApi": { "id": "__CONTENT_CREDENTIAL_ID__", "name": "Content API" }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "c0a80101-0001-4000-8000-000000000007",
+      "name": "Done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1320, 0]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "List Approved Drafts", "type": "main", "index": 0 }]] },
+    "List Approved Drafts": { "main": [[{ "node": "Drafts", "type": "main", "index": 0 }]] },
+    "Drafts": { "main": [[{ "node": "Build Post Body", "type": "main", "index": 0 }]] },
+    "Build Post Body": { "main": [[{ "node": "Create Zernio Post", "type": "main", "index": 0 }]] },
+    "Create Zernio Post": { "main": [[{ "node": "Mark Draft Published", "type": "main", "index": 0 }]] },
+    "Mark Draft Published": { "main": [[{ "node": "Done", "type": "main", "index": 0 }]] }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zernio-webhook",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "routes": [{ "pattern": "content.mualim.app", "custom_domain": true }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "content-webhooks",
+      "database_id": "626bd6b1-c1a0-4f11-9afc-8162e2be2ed8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "RETENTION_DAYS": "30",
+    "MAX_PENDING": "5000"
+  },
+  "triggers": { "crons": ["17 3 * * *"] }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "@saboorhsn/n8n-nodes-content",
+  "version": "0.1.0",
+  "description": "n8n nodes for the Content service: Zernio drafts, posts and workspaces",
+  "license": "MIT",
+  "homepage": "https://github.com/HsnSaboor/social-media-cli",
+  "author": {
+    "name": "HsnSaboor",
+    "email": "hsnsaboor@users.noreply.github.com"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "zernio",
+    "social-media",
+    "scheduling"
+  ],
+  "main": "index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "nodes": [
+      "dist/nodes/Content/Content.node.js"
+    ],
+    "credentials": [
+      "dist/credentials/ContentApi.credentials.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "*",
+    "@types/node": "^22.10.0",
+    "n8n-workflow": "*",
+    "typescript": "^5.6.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}

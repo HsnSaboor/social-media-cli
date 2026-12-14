@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Content System</title>
+<style>
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    line-height: 1.5;
+  }
+  .hero { display: flex; flex-direction: column; gap: 7px; }
+  .kicker { font-size: .8rem; color: var(--muted-foreground); margin: 0; }
+  .hero h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); line-height: 1.02; letter-spacing: -.035em; margin: 0; font-weight: 700; }
+  .lede { margin: 0; max-width: 62ch; color: var(--muted-foreground); font-size: .95rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .chip {
+    font-size: .75rem; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted-foreground);
+  }
+  .chip.live { border-color: var(--success); color: var(--success); }
+  .chip.pend { border-color: var(--warning); color: var(--warning); }
+
+  h2 { font-size: 1.05rem; letter-spacing: -.015em; margin: 0 0 8px; font-weight: 650; }
+  h2 .sub { font-weight: 400; color: var(--muted-foreground); font-size: .85rem; margin-left: 8px; }
+  section { display: flex; flex-direction: column; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .stat { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: var(--card); }
+  .stat b { display: block; font-size: 1.35rem; letter-spacing: -.03em; }
+  .stat span { font-size: .78rem; color: var(--muted-foreground); }
+
+  .lanes { display: flex; flex-direction: column; }
+  .lane { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 6px 0; border-top: 1px solid var(--border); }
+  .lane:last-child { border-bottom: 1px solid var(--border); }
+  .lane-name { flex: 0 0 100%; font-size: .75rem; color: var(--muted-foreground); margin-bottom: 2px; }
+  .node {
+    border: 1px solid var(--border); background: var(--card); border-radius: var(--radius);
+    padding: 6px 10px; min-width: 0;
+  }
+  .node b { display: block; font-size: .85rem; font-weight: 600; }
+  .node span { font-size: .72rem; color: var(--muted-foreground); }
+  .node.accent { border-color: var(--primary); }
+  .arrow { color: var(--muted-foreground); font-size: 1rem; padding: 0 2px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .card { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; background: var(--card); }
+  .card h3 { margin: 0 0 4px; font-size: .85rem; font-weight: 650; }
+  .card p { margin: 0; font-size: .8rem; color: var(--muted-foreground); }
+  .card ul { margin: 6px 0 0; padding-left: 16px; font-size: .8rem; color: var(--muted-foreground); }
+  .card li { margin: 2px 0; }
+
+  .stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { font-size: .72rem; border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; color: var(--muted-foreground); }
+
+  .meter { display: flex; flex-direction: column; gap: 9px; }
+  .meter-row { display: grid; grid-template-columns: minmax(120px, 1.1fr) minmax(0, 2.4fr) auto; gap: 12px; align-items: center; }
+  .meter-label { font-size: .8rem; }
+  .meter-track { height: 10px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; }
+  .meter-value { font-size: .75rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .note { font-size: .75rem; color: var(--muted-foreground); margin: 10px 0 0; max-width: 70ch; }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; padding: 4px 0; border-top: 1px solid var(--border); align-items: start; }
+  .step:last-child { border-bottom: 1px solid var(--border); }
+  .step-idx { font-size: .75rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .step-body b { font-size: .85rem; font-weight: 600; display: block; }
+  .step-body span { font-size: .78rem; color: var(--muted-foreground); }
+  .pill { font-size: .7rem; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--border); white-space: nowrap; }
+  .pill.ok { color: var(--success); border-color: var(--success); }
+  .pill.fail { color: var(--destructive); border-color: var(--destructive); }
+  .pill.warn { color: var(--warning); border-color: var(--warning); }
+
+  .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .plain { margin: 0; padding-left: 18px; font-size: .82rem; color: var(--muted-foreground); }
+  .plain li { margin: 4px 0; }
+  code { font-family: var(--font-mono); font-size: .78em; background: var(--code-background); padding: 1px 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">14 December 2026 · ~/code/social-media-cli · public repo</p>
+    <h1>Content System</h1>
+    <p class="lede">One Go CLI and one small service that merge every Zernio workspace into a single interface, a Cloudflare edge that spools webhooks, an n8n node, and a code-first video pipeline.</p>
+    <div class="chips">
+      <span class="chip live">Go gates green</span>
+      <span class="chip live">n8n node installed</span>
+      <span class="chip live">npm 0.1.0 published</span>
+      <span class="chip live">E2E verified</span>
+      <span class="chip pend">api.content.mualim.app pending</span>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><b>4,844</b><span>Go lines · 847 of them tests</span></div>
+    <div class="stat"><b>846</b><span>TypeScript lines (Worker + node)</span></div>
+    <div class="stat"><b>338</b><span>Skill lines across 4 skills</span></div>
+    <div class="stat"><b>52</b><span>Source files</span></div>
+  </section>
+
+  <section>
+    <h2>Architecture <span class="sub">four lanes, one password</span></h2>
+    <div class="lanes">
+
+      <div class="lane">
+        <div class="lane-name">You and your agents</div>
+        <div class="node"><b>smc CLI</b><span>cobra · JSON envelope</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>Zernio API v2</b><span>3 workspaces · 1 key each</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>Instagram · YouTube</b><span>connected channels</span></div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-name">Automation</div>
+        <div class="node"><b>n8n 2.19.5</b><span>n8n.mualim.app · Docker</span></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><b>Content node</b><span>@saboorhsn/n8n-nodes-content</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>smc-serve</b><span>:8787 · password bearer</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>Drafts</b><span>SQLite + files on disk</span></div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-name">Events</div>
+        <div class="node"><b>Zernio webhooks</b><span>Standard Webhooks signature</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>Worker</b><span>content.mualim.app</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>D1 spool</b><span>dedupe by webhook-id</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>smc events pull</b><span>cursor + ack</span></div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-name">Video</div>
+        <div class="node"><b>~/remotion/&lt;project&gt;</b><span>design system · assets</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>subprojects</b><span>one Remotion project per film</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>faster-remotion</b><span>hold-memoized render</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>Deepgram TTS</b><span>cached by text hash</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Where it runs <span class="sub">deployment map</span></h2>
+    <div class="cards">
+      <div class="card">
+        <h3>This laptop</h3>
+        <p>The only place with your drafts and keys.</p>
+        <ul>
+          <li><code>smc</code>, <code>smc-serve</code> on :8787</li>
+          <li>SQLite index + draft files</li>
+          <li><code>~/remotion</code>, faster-remotion</li>
+          <li><code>~/.config/smc</code> (0600 keys)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>workstation</h3>
+        <p>The always-somewhat-on box on the LAN.</p>
+        <ul>
+          <li>n8n 2.19.5 in Docker + Postgres</li>
+          <li>Content node v0.1.0 installed</li>
+          <li>reaches the laptop at 192.168.1.26</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Cloudflare</h3>
+        <p>DNS, TLS and the always-on spool.</p>
+        <ul>
+          <li><code>content.mualim.app</code> Worker + D1</li>
+          <li><code>n8n.mualim.app</code> edge</li>
+          <li><code>api.content.mualim.app</code> planned tunnel</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>npm registry</h3>
+        <p>Distribution for the n8n node.</p>
+        <ul>
+          <li><code>@saboorhsn/n8n-nodes-content</code></li>
+          <li>0.1.0 · public · 26 files</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Zernio cloud</h3>
+        <p>Where channels and scheduling live.</p>
+        <ul>
+          <li>3 workspaces, one key each</li>
+          <li>personal-brand: Instagram + YouTube</li>
+          <li>Zernio owns scheduled publishing</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>GitHub</h3>
+        <p>Source and release automation.</p>
+        <ul>
+          <li><code>HsnSaboor/social-media-cli</code> (public)</li>
+          <li>tag <code>n8n-nodes-content-v*</code> publishes with provenance</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tech stack</h2>
+    <div class="stack">
+      <div class="card">
+        <h3>CLI and service</h3>
+        <p>Go 1.27, stdlib first.</p>
+        <div class="tags"><span class="tag">cobra</span><span class="tag">modernc.org/sqlite</span><span class="tag">go-toml/v2</span><span class="tag">log/slog</span><span class="tag">x/time</span><span class="tag">net/http</span></div>
+      </div>
+      <div class="card">
+        <h3>Edge</h3>
+        <p>Workers, no runtime dependencies.</p>
+        <div class="tags"><span class="tag">Cloudflare Workers</span><span class="tag">D1</span><span class="tag">Web Crypto HMAC</span><span class="tag">wrangler</span><span class="tag">TypeScript</span></div>
+      </div>
+      <div class="card">
+        <h3>n8n node</h3>
+        <p>Community package, strict lint.</p>
+        <div class="tags"><span class="tag">n8n-workflow</span><span class="tag">@n8n/node-cli</span><span class="tag">httpHeaderAuth</span><span class="tag">usableAsTool</span></div>
+      </div>
+      <div class="card">
+        <h3>Video and voice</h3>
+        <p>Code-first motion graphics.</p>
+        <div class="tags"><span class="tag">Remotion</span><span class="tag">faster-remotion</span><span class="tag">ffmpeg</span><span class="tag">Deepgram Aura</span><span class="tag">bun workspaces</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cloudflare free plan <span class="sub">limits vs estimated use</span></h2>
+    <div class="meter">
+      <div class="meter-row">
+        <span class="meter-label">Worker requests / day</span>
+        <div class="meter-track"><div class="meter-fill" style="width:1%; background: var(--chart-1)"></div></div>
+        <span class="meter-value">~400 of 100,000</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">Worker CPU per request</span>
+        <div class="meter-track"><div class="meter-fill" style="width:6%; background: var(--chart-2)"></div></div>
+        <span class="meter-value">~1 ms of 10 ms</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">D1 rows read / day</span>
+        <div class="meter-track"><div class="meter-fill" style="width:1%; background: var(--chart-3)"></div></div>
+        <span class="meter-value">~2,000 of 5,000,000</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">D1 storage</span>
+        <div class="meter-track"><div class="meter-fill" style="width:2%; background: var(--chart-4)"></div></div>
+        <span class="meter-value">&lt; 5 MB of 500 MB</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">Tunnel traffic</span>
+        <div class="meter-track"><div class="meter-fill" style="width:0.5%; background: var(--chart-5)"></div></div>
+        <span class="meter-value">not a Worker request</span>
+      </div>
+    </div>
+    <p class="note">Limits are Cloudflare's free-tier numbers; usage is an estimate (~100 events a day, a pull every 5 min), not a measurement. The tunnel path costs no Worker requests, which is why the service is not rewritten as a Worker.</p>
+  </section>
+
+  <section>
+    <h2>End-to-end proof <span class="sub">n8n → service → Zernio</span></h2>
+    <ol class="steps">
+      <li class="step"><span class="step-idx">01</span><span class="step-body"><b>n8n host reaches the laptop</b><span>GET /health over the LAN from workstation</span></span><span class="pill ok">200</span></li>
+      <li class="step"><span class="step-idx">02</span><span class="step-body"><b>Service reaches Zernio</b><span>/v1/accounts?profile=personal-brand returned Instagram and YouTube</span></span><span class="pill ok">200 · 776 ms</span></li>
+      <li class="step"><span class="step-idx">03</span><span class="step-body"><b>First workflow run failed, and that was correct</b><span>The default profile had no API key, so the service answered 401 with a clear hint</span></span><span class="pill fail">401</span></li>
+      <li class="step"><span class="step-idx">04</span><span class="step-body"><b>Public path without touching DNS</b><span>cloudflared quick tunnel to :8787, verified with /health</span></span><span class="pill ok">200</span></li>
+      <li class="step"><span class="step-idx">05</span><span class="step-body"><b>Content node in n8n, authenticated</b><span>Webhook → Content (workspace identity) → /v1/workspaces through the tunnel</span></span><span class="pill ok">200 · 816 ms</span></li>
+      <li class="step"><span class="step-idx">06</span><span class="step-body"><b>Cleanup</b><span>Test workflow deleted, tunnel stopped, credential repointed to api.content.mualim.app</span></span><span class="pill ok">done</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What is left</h2>
+    <div class="split">
+      <div>
+        <p class="plain" style="list-style:none; padding:0; font-weight:600; color:var(--foreground); margin-bottom:6px;">Deploy</p>
+        <ul class="plain">
+          <li>Named Cloudflare Tunnel for <code>api.content.mualim.app</code></li>
+          <li><code>wrangler d1 create</code> + deploy the webhook Worker</li>
+          <li>Register Zernio webhook endpoints per workspace</li>
+        </ul>
+      </div>
+      <div>
+        <p class="plain" style="list-style:none; padding:0; font-weight:600; color:var(--foreground); margin-bottom:6px;">Then</p>
+        <ul class="plain">
+          <li>Enable the n8n MCP server for a full n8n toolset</li>
+          <li>Comment-to-DM and auto-content workflows</li>
+          <li>Remotion design systems per brand</li>
+          <li>Rotate the tokens shared in chat</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
