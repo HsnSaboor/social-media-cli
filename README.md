@@ -9,7 +9,7 @@ single interface, keep local drafts, and feed n8n.
 | `cmd/smc-serve` | HTTP service with password auth, used by n8n and agents |
 | `worker/zernio-webhook` | Cloudflare Worker at `content.mualim.app` that spools webhooks into D1 |
 | `n8n/nodes-content` | `@saboorhsn/n8n-nodes-content` community node |
-| `skills/` | Agent skills: `social-media-cli`, `zernio-via-smc`, `remotion-video-projects`, `faster-remotion`, `skills-index` |
+| `skills/` | Agent skills: `social-media-cli`, `zernio-via-smc`, `social-media-index`, `remotion-video-projects`, `faster-remotion`, `remotion-index` |
 
 ## Requirements
 
