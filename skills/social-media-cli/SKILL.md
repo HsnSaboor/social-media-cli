@@ -8,6 +8,9 @@ description: Use the `smc` CLI to read and write social media content across eve
 `smc` merges every Zernio workspace key into one command tree and keeps local drafts.
 `smc-serve` exposes the same capabilities over HTTP for n8n and agents.
 
+For anything Zernio-facing, also load `zernio-via-smc`; for anything video-facing,
+`remotion-video-projects` and `faster-remotion`.
+
 ## Discovery first
 
 Never guess a flag. The CLI documents itself:

@@ -26,6 +26,12 @@ Subprojects depend on the project-level design system (`@<project>/design-system
 through the workspace. Always import its components and tokens instead of hardcoding
 colors, type or spacing.
 
+The official Remotion skills (`remotion-best-practices`, `remotion-markup`,
+`remotion-render`, `remotion-studio`, `remotion-captions`, `remotion-maps`,
+`remotion-elements`, `remotion-interactivity`, `remotion-saas`, `remotion-docs`,
+`remotion-multimedia`, `remotion-license`, `remotion-upgrade`) are installed. Load them
+for API specifics; this skill owns the project hierarchy and the agent loop.
+
 ## Composition essentials
 
 ```tsx

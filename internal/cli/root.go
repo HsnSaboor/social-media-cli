@@ -152,6 +152,7 @@ func NewRoot(a *App) *cobra.Command {
 
 	root.AddCommand(
 		newWorkspaceCmd(a),
+		newProfilesCmd(a),
 		newAccountsCmd(a),
 		newPostsCmd(a),
 		newMediaCmd(a),

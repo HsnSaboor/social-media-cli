@@ -340,7 +340,29 @@ Convenience flags map onto documented fields only:
 		},
 	}
 
-	cmd.AddCommand(list, get, create, del, retry)
+	var updateFile string
+	update := &cobra.Command{
+		Use:   "update <postId>",
+		Short: "Update a post from a JSON body",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if updateFile == "" {
+				return a.emit(nil, output.New("usage", "--file is required"))
+			}
+			raw, err := os.ReadFile(updateFile)
+			if err != nil {
+				return a.emit(nil, err)
+			}
+			resp, err := a.call(cmd.Context(), http.MethodPatch, "/posts/"+args[0], nil, raw)
+			if err != nil {
+				return a.emit(nil, err)
+			}
+			return a.emit(resp.Body, nil)
+		},
+	}
+	update.Flags().StringVar(&updateFile, "file", "", "JSON request body")
+
+	cmd.AddCommand(list, get, create, update, del, retry)
 	return cmd
 }
 
