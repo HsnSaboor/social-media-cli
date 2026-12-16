@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fframes vs Remotion</title>
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 14px; font-family: var(--font-sans); color: var(--foreground); line-height: 1.45; }
+  .hero { display: flex; flex-direction: column; gap: 6px; }
+  .kicker { font-size: .76rem; color: var(--muted-foreground); margin: 0; }
+  .hero h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.02; letter-spacing: -.035em; margin: 0; font-weight: 700; }
+  .lede { margin: 0; max-width: 62ch; font-size: .92rem; color: var(--muted-foreground); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .chip { font-size: .72rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted-foreground); }
+  .chip.hot { border-color: var(--primary); color: var(--primary); }
+  h2 { font-size: 1.02rem; letter-spacing: -.015em; margin: 0 0 7px; font-weight: 650; }
+  h2 .sub { font-weight: 400; color: var(--muted-foreground); font-size: .8rem; margin-left: 6px; }
+  section { display: flex; flex-direction: column; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .stat { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; background: var(--card); }
+  .stat b { display: block; font-size: 1.2rem; letter-spacing: -.02em; }
+  .stat span { font-size: .7rem; color: var(--muted-foreground); }
+
+  .lane { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--border); }
+  .lane:last-child { border-bottom: 1px solid var(--border); }
+  .lane-name { flex: 0 0 100%; font-size: .72rem; color: var(--muted-foreground); }
+  .node { border: 1px solid var(--border); background: var(--card); border-radius: var(--radius); padding: 5px 9px; }
+  .node b { display: block; font-size: .8rem; font-weight: 600; }
+  .node span { font-size: .68rem; color: var(--muted-foreground); }
+  .node.accent { border-color: var(--primary); }
+  .arrow { color: var(--muted-foreground); font-size: .9rem; }
+
+  .meter { display: flex; flex-direction: column; gap: 7px; }
+  .meter-row { display: grid; grid-template-columns: minmax(120px, 1.3fr) minmax(0, 2.6fr) auto; gap: 10px; align-items: center; }
+  .meter-label { font-size: .76rem; }
+  .meter-track { height: 9px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; }
+  .meter-value { font-size: .7rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+  .card { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: var(--card); }
+  .card h3 { margin: 0 0 4px; font-size: .82rem; font-weight: 650; }
+  .card p { margin: 0; font-size: .74rem; color: var(--muted-foreground); }
+  .card ul { margin: 4px 0 0; padding-left: 14px; font-size: .72rem; color: var(--muted-foreground); }
+  .card li { margin: 1px 0; }
+  .keep { color: var(--success); }
+  .break { color: var(--warning); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .74rem; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted-foreground); font-weight: 600; }
+  .note { margin: 6px 0 0; font-size: .7rem; color: var(--muted-foreground); max-width: 78ch; }
+  .verdict { border: 1px solid var(--primary); border-radius: var(--radius); padding: 10px 12px; }
+  .verdict b { color: var(--primary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">Researched 14 Dec 2026 · fframes 1.2.0 vs Remotion 4.0.535</p>
+    <h1>fframes vs Remotion</h1>
+    <p class="lede">A Rust, SVG, GPU-first video framework that says it is over 30x faster than Remotion, measured against a React-in-headless-Chrome pipeline. Independent timings put it at roughly 3.5x on batches, far less on a cold render, and slower when the code changes.</p>
+    <div class="chips">
+      <span class="chip">Rust + SVG vs React + TSX</span>
+      <span class="chip">Skia GPU vs Chromium</span>
+      <span class="chip">MIT vs source-available</span>
+      <span class="chip hot">vendor claim vs measured</span>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><b>2.4 s vs 8.4 s</b><span>5 variants, same code (Voyager, MacBook Pro)</span></div>
+    <div class="stat"><b>0.3 s vs 5.5 s</b><span>first 180-frame render</span></div>
+    <div class="stat"><b>4.8 s vs 2.5 s</b><span>code edit to new MP4 (Remotion wins)</span></div>
+    <div class="stat"><b>~3.5x</b><span>measured batch speedup, not 30x</span></div>
+  </section>
+
+  <section>
+    <h2>How each one works</h2>
+    <div class="lanes">
+      <div class="lane">
+        <div class="lane-name">fframes 1.2.0 (Rust)</div>
+        <div class="node"><b>Rust function</b><span>render_frame()</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>SVG tree</b><span>svgr! macro</span></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><b>Skia</b><span>GPU: Metal, Vulkan (CPU backend optional)</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>FFmpeg libav</b><span>encoded in-process</span></div>
+      </div>
+      <div class="lane">
+        <div class="lane-name">Remotion 4.0.535 (React)</div>
+        <div class="node"><b>TSX component</b><span>one frame = one React render</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>Headless Chrome</b><span>parallel frame capture</span></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><b>FFmpeg</b><span>installed by Remotion</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><b>MP4 / still / OTIO</b><span>Studio + Player ecosystem</span></div>
+      </div>
+    </div>
+    <p class="note">fframes: every frame is a Rust function returning an SVG tree, drawn by Skia on the GPU and encoded with FFmpeg's libav linked into the binary. Remotion: a composition is a React component drawn in headless Chrome, captured in parallel and encoded by FFmpeg.</p>
+  </section>
+
+  <section>
+    <h2>Speed <span class="sub">vendor claim vs independent measurement</span></h2>
+    <div class="meter">
+      <div class="meter-row">
+        <span class="meter-label">Vendor claim (fframes README)</span>
+        <div class="meter-track"><div class="meter-fill" style="width:100%; background: var(--chart-1)"></div></div>
+        <span class="meter-value">"over 30x faster than Remotion"</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">Measured: 5 variants</span>
+        <div class="meter-track"><div class="meter-fill" style="width:29%; background: var(--chart-2)"></div></div>
+        <span class="meter-value">2.4 s vs 8.4 s · 3.5x</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">Measured: first render</span>
+        <div class="meter-track"><div class="meter-fill" style="width:5.5%; background: var(--chart-3)"></div></div>
+        <span class="meter-value">0.3 s vs 5.5 s · ~18x (cold Remotion bundle)</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">Edit code to MP4: fframes</span>
+        <div class="meter-track"><div class="meter-fill" style="width:100%; background: var(--chart-4)"></div></div>
+        <span class="meter-value">4.8 s (Rust recompiles)</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">Edit code to MP4: Remotion</span>
+        <div class="meter-track"><div class="meter-fill" style="width:52%; background: var(--chart-5)"></div></div>
+        <span class="meter-value">2.5 s</span>
+      </div>
+    </div>
+    <p class="note">Bars compare fframes against Remotion for the same six-second 1080p title card on one MacBook Pro (Voyager, 1 Dec 2026). The vendor claim is from the fframes README. A second review reports 4.5x to 5x faster rendering but 50 agent tool calls to build the video versus 19 in Remotion.</p>
+  </section>
+
+  <section>
+    <h2>At a glance</h2>
+    <table>
+      <tr><th></th><th>fframes 1.2.0</th><th>Remotion 4.0.535</th></tr>
+      <tr><td>You write</td><td>Rust, SVG through <code>svgr!</code></td><td>React and TypeScript (JSX, CSS, SVG, canvas, npm)</td></tr>
+      <tr><td>Renderer</td><td>Skia on the GPU (Metal, Vulkan) or CPU</td><td>Chrome Headless Shell, parallel capture</td></tr>
+      <tr><td>Preview</td><td>Native GPU window, browser editor via WebAssembly</td><td>Remotion Studio in the browser, hot reload</td></tr>
+      <tr><td>Embed in an app</td><td>Not documented</td><td><code>&lt;Player&gt;</code> for React</td></tr>
+      <tr><td>Distributed render</td><td>Not documented</td><td>AWS Lambda; Cloud Run in alpha</td></tr>
+      <tr><td>Agent support</td><td>Official skill, plus CLI <code>inspect</code>, <code>strip</code>, <code>onion</code> that turn video into text and images</td><td>Official skills, LLM docs, Studio WebMCP</td></tr>
+      <tr><td>Setup</td><td>Rust, ffmpeg dev libs, clang, ninja; first build minutes to 20 min</td><td>Node only</td></tr>
+      <tr><td>License</td><td>MIT (since 28 Sep 2026)</td><td>Source-available; free for small orgs, paid above the threshold</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>What it changes in our workflow</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Skills</h3>
+        <ul>
+          <li class="break">14 official Remotion skills and 5 Remocn skills do not apply</li>
+          <li class="break">our remotion-index would need an fframes lane</li>
+          <li class="keep">fframes ships its own skill (<code>npx skills add https://fframes.studio</code>)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Components and design system</h3>
+        <ul>
+          <li class="break">Remocn and your React design systems are unusable</li>
+          <li class="break">~/remotion/&lt;project&gt;/&lt;subproject&gt; hierarchy would need a Rust twin</li>
+          <li class="keep">SVG primitives and a Rust module tree map well to a design system</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Rendering</h3>
+        <ul>
+          <li class="break">faster-remotion (Holdframe) is Remotion-specific: not reusable</li>
+          <li class="keep">fframes already hashes unchanged frame parts internally</li>
+          <li class="keep">GPU render where a GPU exists; CPU backend otherwise</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Preview and publishing</h3>
+        <ul>
+          <li class="break">no Remotion Studio, no Player embed in the SaaS</li>
+          <li class="keep">native preview window is faster to scrub</li>
+          <li class="keep">output is plain MP4, so smc / Zernio publishing is unchanged</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Impact on the creative loop</h2>
+    <div class="cards">
+      <div class="card"><h3>Brief to draft</h3><p>Same: an agent reads the brief and writes a composition. Different: Rust compiles, so the first draft takes a build before it can be seen.</p></div>
+      <div class="card"><h3>Iterate</h3><p>Remotion wins on code edits (2.5 s vs 4.8 s). fframes wins when only the data changes (text, colours, numbers) because nothing recompiles.</p></div>
+      <div class="card"><h3>Review</h3><p>fframes gives agents <code>inspect</code> (text checks: fonts, overflow, invalid SVG) and <code>strip</code> (contact sheet). Remotion has no structural checker; we review stills.</p></div>
+      <div class="card"><h3>Deliver</h3><p>Identical: MP4 into <code>smc media upload</code> then a Zernio post. No change to the publishing half.</p></div>
+    </div>
+  </section>
+
+  <section class="verdict">
+    <p style="margin:0; font-size:.8rem;"><b>Verdict:</b> keep Remotion as the production path. It owns the component ecosystem (Remocn), our design-system hierarchy, Studio and Player, and Holdframe's 8.9x end-to-end speedup is already banked. Pilot fframes on a fresh, self-contained motion piece where render speed matters and no React component is needed, then decide with real timings on our own hardware. The MIT licence is the one strategic reason to watch it closely for commercial work.</p>
+  </section>
+
+</div>
+</body>
+</html>

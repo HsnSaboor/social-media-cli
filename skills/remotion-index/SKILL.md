@@ -9,7 +9,8 @@ Three packs with three different jobs:
 
 - **Official Remotion skills** teach correct Remotion code (API, markup, rendering, Studio).
 - **Remocn skills** decide what goes on screen (tuned components, transitions, taste rules).
-- **Our skills** decide where the project lives and how it renders fast.
+- **Our skills** decide where the project lives, how it renders fast, and how voice and
+transcripts are produced.
 
 Load the matching skill before writing code; do not hand-roll what a pack already owns.
 
@@ -19,7 +20,8 @@ Load the matching skill before writing code; do not hand-roll what a pack alread
 2. `remotion-video-projects` for the project hierarchy and the edit-preview loop.
 3. `remocn` (component choice) or `video` (whole brief to storyboard) for design.
 4. `remotion-studio` to preview, `remotion-render` to export.
-5. `faster-remotion` only for long, mostly-static foreground films.
+5. `deepgram` for narration (TTS), transcripts and caption timings (STT).
+6. `faster-remotion` only for long, mostly-static foreground films.
 
 ## Official Remotion skills
 
@@ -59,6 +61,7 @@ Catalog and docs live at remocn.dev.
 | --- | --- |
 | `remotion-video-projects` | The on-disk hierarchy `~/remotion/<project>/<subproject>`, the per-project design system, compositions, assets, the agent loop |
 | `faster-remotion` | Holdframe: hold-memoized rendering with our Go renderer, its manifest schema and honest limits |
+| `deepgram` | Narration with Aura TTS, transcripts and word timestamps for captions with Nova STT, multiple API keys and the audio cache |
 
 ## Recipes
 
@@ -79,7 +82,12 @@ Catalog and docs live at remocn.dev.
 3. `faster-remotion` for the hold-memoized render, then compare against `remotion-render`.
 
 **Captions, maps or embedding in an app**
-- Captions: `remotion-captions`. Maps: `remotion-maps`. Player/product integration: `remotion-saas`.
+- Captions: `deepgram` (STT with word timestamps) then `remotion-captions`. Maps: `remotion-maps`. Player/product integration: `remotion-saas`.
+
+**Narration**
+1. `deepgram` to synthesize each line into the content-addressed cache.
+2. `remotion-markup` to place the audio and size the scene from the cached duration.
+3. `remotion-render` or `faster-remotion` for the export.
 
 ## Rules
 
