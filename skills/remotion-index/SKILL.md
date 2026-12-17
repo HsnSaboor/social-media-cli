@@ -1,6 +1,6 @@
 ---
 name: remotion-index
-description: "Router for every Remotion skill on this machine: official Remotion skills, Remocn component skills, our project hierarchy and our Holdframe renderer. Use when a task creates, edits, previews or renders a video in React/Remotion."
+description: "Router for every Remotion skill on this machine: official Remotion skills, Remocn component skills and our project hierarchy. Use when a task creates, edits, previews or renders a video in React/Remotion."
 ---
 
 # Remotion index
@@ -21,7 +21,6 @@ Load the matching skill before writing code; do not hand-roll what a pack alread
 3. `remocn` (component choice) or `video` (whole brief to storyboard) for design.
 4. `remotion-studio` to preview, `remotion-render` to export.
 5. `deepgram` for narration (TTS), transcripts and caption timings (STT).
-6. `faster-remotion` only for long, mostly-static foreground films.
 
 ## Official Remotion skills
 
@@ -60,7 +59,6 @@ Catalog and docs live at remocn.dev.
 | Skill | Owns |
 | --- | --- |
 | `remotion-video-projects` | The on-disk hierarchy `~/remotion/<project>/<subproject>`, the per-project design system, compositions, assets, the agent loop |
-| `faster-remotion` | Holdframe: hold-memoized rendering with our Go renderer, its manifest schema and honest limits |
 | `deepgram` | Narration with Aura TTS, transcripts and word timestamps for captions with Nova STT, multiple API keys and the audio cache |
 
 ## Recipes
@@ -78,8 +76,8 @@ Catalog and docs live at remocn.dev.
 
 **Long recitation-style film**
 1. `remotion-video-projects` for the project.
-2. Build the transparent `-FG` composition (`remotion-markup`).
-3. `faster-remotion` for the hold-memoized render, then compare against `remotion-render`.
+2. Build the foreground composition (`remotion-markup`).
+3. `remotion-render` for the export.
 
 **Captions, maps or embedding in an app**
 - Captions: `deepgram` (STT with word timestamps) then `remotion-captions`. Maps: `remotion-maps`. Player/product integration: `remotion-saas`.
@@ -87,7 +85,7 @@ Catalog and docs live at remocn.dev.
 **Narration**
 1. `deepgram` to synthesize each line into the content-addressed cache.
 2. `remotion-markup` to place the audio and size the scene from the cached duration.
-3. `remotion-render` or `faster-remotion` for the export.
+3. `remotion-render` for the export.
 
 ## Rules
 
@@ -95,4 +93,3 @@ Catalog and docs live at remocn.dev.
 - Keep colors, type and spacing in the project design system, never inline in a subproject.
 - The foreground composition stays transparent (RGBA) and at the project's aspect ratio.
 - Verify by rendering a still and looking at it, not by trusting the code.
-- `faster-remotion` is exact only for foreground states its hold map models (see its honest limits).

@@ -9,7 +9,7 @@ description: "Use the `smc` CLI to read and write social media content across ev
 `smc-serve` exposes the same capabilities over HTTP for n8n and agents.
 
 For anything Zernio-facing, also load `zernio-via-smc`; for anything video-facing,
-`remotion-video-projects` and `faster-remotion`.
+`remotion-video-projects`.
 
 ## Discovery first
 

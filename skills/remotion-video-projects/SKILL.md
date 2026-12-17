@@ -49,8 +49,8 @@ export const RemotionRoot: React.FC = () => (
 ```
 
 Assets in `public/` are addressed with `staticFile('/bg/clip.mp4')`. Media comes from
-`@remotion/media` (`<Video>`, `<Audio>`); images use `<Img>`. Give every composition a
-transparent foreground twin (`Film-FG`) when faster-remotion will render it.
+`@remotion/media` (`<Video>`, `<Audio>`); images use `<Img>`. Keep a transparent
+foreground twin (`Film-FG`) when the composition is composited over background clips.
 
 ## Agent loop
 
@@ -58,8 +58,7 @@ transparent foreground twin (`Film-FG`) when faster-remotion will render it.
 2. Render one frame: `bunx remotion still src/index.ts Film out/frame.png --frame=90`.
 3. Look at the PNG. Repeat.
 4. Preview interactively: `bunx remotion studio src/index.ts --port 3000 --no-open`.
-5. Full video: `bunx remotion render src/index.ts Film out/film.mp4 --concurrency=8`,
-   or `faster-remotion` when the project has a manifest (see the faster-remotion skill).
+5. Full video: `bunx remotion render src/index.ts Film out/film.mp4 --concurrency=8`.
 
 Long renders are better handed to a background process and polled, not run inline.
 
