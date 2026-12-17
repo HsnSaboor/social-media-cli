@@ -1,6 +1,6 @@
 ---
 name: social-media-index
-description: Router for all social media and Zernio skills on this machine: the smc CLI, the Zernio-through-smc rule, and the official Zernio reference skills. Use when a task posts, schedules, messages, replies to comments, reads analytics or manages webhook endpoints.
+description: "Router for all social media and Zernio skills on this machine: the smc CLI, the Zernio-through-smc rule, and the official Zernio reference skills. Use when a task posts, schedules, messages, replies to comments, reads analytics or manages webhook endpoints."
 ---
 
 # Social media index

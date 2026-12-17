@@ -1,6 +1,6 @@
 ---
 name: zernio-via-smc
-description: Route every Zernio task through the `smc` CLI instead of the Zernio MCP server or the raw Zernio API. Use when a task mentions Zernio, social posting, scheduling, channels, profiles, DMs, comments, analytics or webhooks.
+description: "Route every Zernio task through the `smc` CLI instead of the Zernio MCP server or the raw Zernio API. Use when a task mentions Zernio, social posting, scheduling, channels, profiles, DMs, comments, analytics or webhooks."
 ---
 
 # Zernio through smc

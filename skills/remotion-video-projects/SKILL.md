@@ -1,6 +1,6 @@
 ---
 name: remotion-video-projects
-description: Author and edit Remotion video projects in code: scaffold a subproject under ~/remotion/<project>/<subproject>, reuse the project design system, register compositions, preview in Remotion Studio, render stills to check frames, and use assets, audio and TTS. Use when a task creates or edits a video, motion graphics, or a Remotion composition.
+description: "Author and edit Remotion video projects in code: scaffold a subproject under ~/remotion/<project>/<subproject>, reuse the project design system, register compositions, preview in Remotion Studio, render stills to check frames, and use assets, audio and TTS. Use when a task creates or edits a video, motion graphics, or a Remotion composition."
 ---
 
 # Remotion video projects

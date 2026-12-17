@@ -1,6 +1,6 @@
 ---
 name: social-media-cli
-description: Use the `smc` CLI to read and write social media content across every Zernio workspace: list channels, create and schedule posts, upload media, send DMs, reply to comments, manage webhook endpoints, and keep local drafts. Use when a task mentions Zernio, social posting, scheduling, drafts, or the smc and smc-serve commands.
+description: "Use the `smc` CLI to read and write social media content across every Zernio workspace: list channels, create and schedule posts, upload media, send DMs, reply to comments, manage webhook endpoints, and keep local drafts. Use when a task mentions Zernio, social posting, scheduling, drafts, or the smc and smc-serve commands."
 ---
 
 # social-media-cli

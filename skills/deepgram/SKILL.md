@@ -1,6 +1,6 @@
 ---
 name: deepgram
-description: Use Deepgram for speech to text (Nova) and text to speech (Aura): transcribe audio or video, generate word-level timestamps for captions, synthesize narration, and manage multiple API keys. Use when a task needs a transcript, captions, a voice-over, or audio analysis.
+description: "Use Deepgram for speech to text (Nova) and text to speech (Aura): transcribe audio or video, generate word-level timestamps for captions, synthesize narration, and manage multiple API keys. Use when a task needs a transcript, captions, a voice-over, or audio analysis."
 ---
 
 # Deepgram

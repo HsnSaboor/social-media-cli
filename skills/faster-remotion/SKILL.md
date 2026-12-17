@@ -1,6 +1,6 @@
 ---
 name: faster-remotion
-description: Render Remotion projects quickly with Holdframe (faster-remotion): it renders only the foreground frames that actually change, then composites them over background clips with ffmpeg. Use when a task renders a recitation-style film, compares render speed, or needs the manifest schema and CLI flags.
+description: "Render Remotion projects quickly with Holdframe (faster-remotion): it renders only the foreground frames that actually change, then composites them over background clips with ffmpeg. Use when a task renders a recitation-style film, compares render speed, or needs the manifest schema and CLI flags."
 ---
 
 # faster-remotion (Holdframe)

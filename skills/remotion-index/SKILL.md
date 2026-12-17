@@ -1,6 +1,6 @@
 ---
 name: remotion-index
-description: Router for every Remotion skill on this machine: official Remotion skills, Remocn component skills, our project hierarchy and our Holdframe renderer. Use when a task creates, edits, previews or renders a video in React/Remotion.
+description: "Router for every Remotion skill on this machine: official Remotion skills, Remocn component skills, our project hierarchy and our Holdframe renderer. Use when a task creates, edits, previews or renders a video in React/Remotion."
 ---
 
 # Remotion index
