@@ -46,13 +46,19 @@ func (c *Client) UploadMedia(ctx context.Context, filePath string) (*MediaUpload
 	}
 	var created struct {
 		UploadID  string `json:"uploadId"`
+		ID        string `json:"id"`
 		UploadURL string `json:"uploadUrl"`
 		URL       string `json:"url"`
 	}
 	if err := json.Unmarshal(resp.Body, &created); err != nil {
 		return nil, fmt.Errorf("media uploads: %w", err)
 	}
-	if created.UploadURL == "" || created.UploadID == "" {
+	// v2 names the upload `id`; older responses used `uploadId`.
+	uploadID := created.UploadID
+	if uploadID == "" {
+		uploadID = created.ID
+	}
+	if created.UploadURL == "" || uploadID == "" {
 		return nil, fmt.Errorf("media uploads: response missing uploadUrl/uploadId")
 	}
 
@@ -77,10 +83,10 @@ func (c *Client) UploadMedia(ctx context.Context, filePath string) (*MediaUpload
 		return nil, fmt.Errorf("media upload PUT: %s: %s", res.Status, bytes.TrimSpace(body))
 	}
 
-	if _, err := c.Do(ctx, http.MethodPost, "/media/uploads/"+created.UploadID+"/complete", nil, nil, nil); err != nil {
+	if _, err := c.Do(ctx, http.MethodPost, "/media/uploads/"+uploadID+"/complete", nil, nil, nil); err != nil {
 		return nil, err
 	}
-	return &MediaUpload{UploadID: created.UploadID, URL: created.URL, Raw: resp.Body}, nil
+	return &MediaUpload{UploadID: uploadID, URL: created.URL, Raw: resp.Body}, nil
 }
 
 func guessContentType(ext string) string {

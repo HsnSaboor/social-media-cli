@@ -293,7 +293,12 @@ Convenience flags map onto documented fields only:
 				body["visibility"] = visibility
 			}
 			if len(media) > 0 {
-				body["mediaItems"] = media
+				// The API takes media items as objects ({url, type?}), not bare URLs.
+				items := make([]map[string]any, 0, len(media))
+				for _, m := range media {
+					items = append(items, map[string]any{"url": m})
+				}
+				body["mediaItems"] = items
 			}
 			if len(body) == 0 {
 				return a.emit(nil, output.New("usage", "nothing to create: pass --file or --account/--text"))
