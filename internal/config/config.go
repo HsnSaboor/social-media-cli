@@ -47,7 +47,10 @@ type File struct {
 	DraftsDir      string             `toml:"drafts_dir,omitempty"`
 	WorkerURL      string             `toml:"worker_url,omitempty"`
 	Profiles       map[string]Profile `toml:"profiles,omitempty"`
-	Server         Server             `toml:"server,omitempty"`
+	// Groups are named sets of workspace profiles that act as one logical
+	// account (all six platforms behind a single name).
+	Groups map[string][]string `toml:"groups,omitempty"`
+	Server Server              `toml:"server,omitempty"`
 }
 
 // ConfigDir returns $XDG_CONFIG_HOME/smc (override: SMC_CONFIG_HOME).
