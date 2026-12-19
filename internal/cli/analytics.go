@@ -145,17 +145,21 @@ Defaults to the last 30 days.
 				t := output.Table{Headers: []string{"PUBLISHED", "PLATFORM", "ACCOUNT", "VIEWS", "LIKES", "COMMENTS", "SHARES", "URL"}}
 				var views, likes, comments, shares float64
 				for _, p := range posts {
-					v, l, c, sh := metricOf(p, "views"), metricOf(p, "likes"), metricOf(p, "comments"), metricOf(p, "shares")
+					v, vok := metricValue(p, "views")
+					l, lok := metricValue(p, "likes")
+					c, cok := metricValue(p, "comments")
+					sh, shok := metricValue(p, "shares")
 					views += v
 					likes += l
 					comments += c
 					shares += sh
 					t.Rows = append(t.Rows, []string{
 						p.PublishedAt, p.Platform, p.AccountID,
-						number(v), number(l), number(c), number(sh), p.PlatformPostURL,
+						metricText(v, vok), metricText(l, lok), metricText(c, cok), metricText(sh, shok),
+						p.PlatformPostURL,
 					})
 				}
-				t.Rows = append(t.Rows, []string{"TOTAL", "", "", number(views), number(likes), number(comments), number(shares), ""})
+				t.Rows = append(t.Rows, []string{"TOTAL", "", "", metricText(views, true), metricText(likes, true), metricText(comments, true), metricText(shares, true), ""})
 				return a.emit(t, nil)
 			}
 
@@ -235,11 +239,22 @@ func metric(row accountMetric, name string) float64 {
 	return 0
 }
 
-func metricOf(row postMetric, name string) float64 {
+func metricValue(row postMetric, name string) (float64, bool) {
 	if v, ok := row.Metrics[name]; ok && v != nil {
-		return *v
+		return *v, true
 	}
-	return 0
+	return 0, false
+}
+
+// metricText keeps a real zero distinct from "the platform reported nothing".
+func metricText(v float64, ok bool) string {
+	if !ok {
+		return "-"
+	}
+	if v == float64(int64(v)) {
+		return fmt.Sprintf("%d", int64(v))
+	}
+	return fmt.Sprintf("%.1f", v)
 }
 
 func number(v float64) string {
