@@ -40,8 +40,75 @@ func platformRank(platform string) int {
 
 // newAnalyticsCmd reads account metrics from every workspace of a group and
 // prints one combined table, so several Zernio workspaces feel like one account.
+type accountRef struct {
+	ID       string `json:"id"`
+	Platform string `json:"platform"`
+	Username string `json:"username"`
+}
+
+type postMetric struct {
+	AccountID       string              `json:"accountId"`
+	Platform        string              `json:"platform"`
+	PlatformPostURL string              `json:"platformPostUrl"`
+	PublishedAt     string              `json:"publishedAt"`
+	Metrics         map[string]*float64 `json:"metrics"`
+}
+
+type postPage struct {
+	Data []postMetric `json:"data"`
+}
+
+// postMetrics reads per-post metrics for every account of the given profiles.
+func postMetrics(a *App, profiles []string, from, to, platform string) ([]postMetric, error) {
+	var rows []postMetric
+	for _, profile := range profiles {
+		saved := a.Profile
+		a.Profile = profile
+		resp, err := a.call(context.Background(), http.MethodGet, "/accounts", nil, nil)
+		if err != nil {
+			a.Profile = saved
+			return nil, err
+		}
+		var accounts struct {
+			Data []accountRef `json:"data"`
+		}
+		if err := json.Unmarshal(resp.Body, &accounts); err != nil {
+			a.Profile = saved
+			return nil, err
+		}
+		for _, account := range accounts.Data {
+			if platform != "" && account.Platform != platform {
+				continue
+			}
+			q := url.Values{}
+			q.Set("accountId", account.ID)
+			q.Set("fromDate", from)
+			q.Set("toDate", to)
+			q.Set("sort", "published-desc")
+			resp, err := a.call(context.Background(), http.MethodGet, "/metrics/posts", q, nil)
+			if err != nil {
+				a.Profile = saved
+				return nil, err
+			}
+			var page postPage
+			if err := json.Unmarshal(resp.Body, &page); err != nil {
+				a.Profile = saved
+				return nil, err
+			}
+			for _, item := range page.Data {
+				item.AccountID = account.Username
+				item.Platform = account.Platform
+				rows = append(rows, item)
+			}
+		}
+		a.Profile = saved
+	}
+	sort.SliceStable(rows, func(i, j int) bool { return rows[i].PublishedAt > rows[j].PublishedAt })
+	return rows, nil
+}
+
 func newAnalyticsCmd(a *App) *cobra.Command {
-	var from, to, platform string
+	var from, to, platform, by string
 	cmd := &cobra.Command{
 		Use:   "analytics <group|profile>",
 		Short: "Combined account analytics across a group's workspaces",
@@ -68,6 +135,28 @@ Defaults to the last 30 days.
 			}
 			if from == "" {
 				from = time.Now().UTC().AddDate(0, 0, -30).Format("2006-01-02")
+			}
+
+			if by == "post" {
+				posts, err := postMetrics(a, profiles, from, to, platform)
+				if err != nil {
+					return a.emit(nil, err)
+				}
+				t := output.Table{Headers: []string{"PUBLISHED", "PLATFORM", "ACCOUNT", "VIEWS", "LIKES", "COMMENTS", "SHARES", "URL"}}
+				var views, likes, comments, shares float64
+				for _, p := range posts {
+					v, l, c, sh := metricOf(p, "views"), metricOf(p, "likes"), metricOf(p, "comments"), metricOf(p, "shares")
+					views += v
+					likes += l
+					comments += c
+					shares += sh
+					t.Rows = append(t.Rows, []string{
+						p.PublishedAt, p.Platform, p.AccountID,
+						number(v), number(l), number(c), number(sh), p.PlatformPostURL,
+					})
+				}
+				t.Rows = append(t.Rows, []string{"TOTAL", "", "", number(views), number(likes), number(comments), number(shares), ""})
+				return a.emit(t, nil)
 			}
 
 			var rows []accountMetric
@@ -135,10 +224,18 @@ Defaults to the last 30 days.
 	cmd.Flags().StringVar(&from, "from", "", "first day (YYYY-MM-DD)")
 	cmd.Flags().StringVar(&to, "to", "", "last day (YYYY-MM-DD)")
 	cmd.Flags().StringVar(&platform, "platform", "", "only one platform")
+	cmd.Flags().StringVar(&by, "by", "account", "account or post")
 	return cmd
 }
 
 func metric(row accountMetric, name string) float64 {
+	if v, ok := row.Metrics[name]; ok && v != nil {
+		return *v
+	}
+	return 0
+}
+
+func metricOf(row postMetric, name string) float64 {
 	if v, ok := row.Metrics[name]; ok && v != nil {
 		return *v
 	}
